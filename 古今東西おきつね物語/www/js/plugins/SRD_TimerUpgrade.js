@@ -475,22 +475,18 @@ Sprite_Timer.prototype.initMembers = function() {
 };
 
 Sprite_Timer.prototype.createBackground = function() {
-	// OKITSUNE: Call these in scripts to change BG color.
-	const b1 = SRD.TimerUpgrade.bg1 || 'rgba(0,0,0,0)';
-	const b2 = SRD.TimerUpgrade.bg2 || 'rgba(0,0,0,1)';
-	
 	const width = this.numBitmap.width * (1.5);
 	let height = this.numBitmap.height;
 	if(this._label) height += _.labelSize + 16;
 	this.background = new Sprite(new Bitmap(width, height));
 	if(_.back) {
 		if(_.horz) {
-			this.background.bitmap.gradientFillRect(0, 0, width, height, b1, b2, false);
+			this.background.bitmap.gradientFillRect(0, 0, width, height, 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 1)', false);
 			this.background.scale.x = _.horz;
 		} else {
 			this.background.bitmap = new Bitmap(width * 2, height);
-			this.background.bitmap.gradientFillRect(0, 0, width, height, b1, b2, false);
-			this.background.bitmap.gradientFillRect(width, 0, width, height, b2, b1, false);
+			this.background.bitmap.gradientFillRect(0, 0, width, height, 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 1)', false);
+			this.background.bitmap.gradientFillRect(width, 0, width, height, 'rgba(0, 0, 0, 1)', 'rgba(0, 0, 0, 0)', false);
 			this.background.anchor.x = 0.5;
 		}
 	}
@@ -498,10 +494,10 @@ Sprite_Timer.prototype.createBackground = function() {
 
 Sprite_Timer.prototype.createLabel = function() {
 	this.label = new Sprite(new Bitmap(this.numBitmap.width, _.labelSize + 16));
-	this.label.bitmap.fontFace = Okitsune.TU_Param(_.font) || _.font;	//OKISTUNE
+	this.label.bitmap.fontFace = Yanfly.Param.DefaultFont; //OKITSUNE: was "= _.font;" Yanfly.Param.DefaultFont is set by Game_System.prototype.applyLanguageFont in Okitsune_PluginMods.
 	this.label.bitmap.fontSize = _.labelSize;
 	this.label.bitmap.fontItalic = _.italic;
-	this.label.bitmap.textColor = Okitsune.TU_Param(_.color) || _.color;	//OKISTUNE
+	this.label.bitmap.textColor = omikujiValues('#ED6A76', '#8AEF75', '#8DAAF4', _.color); //OKITSUNE: was "= _.color;"
 	this.label.bitmap.outlineColor = _.outline;
 	this.refreshLabel();
 };
@@ -529,7 +525,7 @@ Sprite_Timer.prototype.addChildren = function() {
 Sprite_Timer.prototype.createBitmap = function() {
 	const fontSize = _.size;
 	const bitmap = new Bitmap(1, 1);
-	bitmap.fontFace = Okitsune.TU_Param(_.font) || _.font;	//OKISTUNE
+	bitmap.fontFace = Yanfly.Param.DefaultFont;	//OKITSUNE: was "= _.font;" Yanfly.Param.DefaultFont is set by Game_System.prototype.applyLanguageFont in Okitsune_PluginMods.
 	bitmap.fontSize = fontSize;
 	bitmap.fontItalic = _.italic;
 	const newWidth = bitmap.measureTextWidth(this.timerText()) + 16;
@@ -537,10 +533,10 @@ Sprite_Timer.prototype.createBitmap = function() {
 
 	this.numbers = new Sprite(new Bitmap(newWidth, newHeight));
 	this.numBitmap = this.numbers.bitmap;
-	this.numBitmap.fontFace = Okitsune.TU_Param(_.font) || _.font;	//OKISTUNE
+	this.numBitmap.fontFace = Yanfly.Param.DefaultFont;	//OKITSUNE: was "= _.font;" Yanfly.Param.DefaultFont is set by Game_System.prototype.applyLanguageFont in Okitsune_PluginMods.
 	this.numBitmap.fontSize = fontSize;
 	this.numBitmap.fontItalic = _.italic;
-	this.numBitmap.textColor = Okitsune.TU_Param(_.color) || _.color;	//OKISTUNE
+	this.numBitmap.textColor = omikujiValues('#ED6A76', '#8AEF75', '#8DAAF4', _.color);	//OKITSUNE: was "= _.color;"
 	this.numBitmap.outlineColor = _.outline;
 };
 
@@ -600,16 +596,19 @@ Sprite_Timer.prototype.redrawForPause = function() {
 };
 
 Sprite_Timer.prototype.timerText = function() {
-	// OKITSUNE: Formatting change, and set display to " ∞ " when % Infinity results in NaN form Haruchii's Kyo Omikuji.
-	let result = Okitsune.TU_Param(_.format) || _.format;
+	// OKITSUNE: Formatting change, and set display to " ∞ " when % Infinity results in NaN from Haruchii's Kyo Omikuji.
+	const translatedFortune = SRD.TranslationEngine.translate(String($gameVariables.value(77))).toUpperCase();	//Var 77 is where omikuji fortune is stored: '大吉', '小吉', '凶' or 0 on game init.
+	let result = translatedFortune + ' ' + _.format;	//was "= _.format;"
 	const frames = $gameTimer.getFrames();
 	const seconds = Math.floor(frames / 60);
 	const minutes = Math.floor(frames / (60 * 60));
+
+	// Haruchii's Kyo Omikuji sets the fortune timer to Infinity.
 	const isFiniteFrames = Number.isFinite(frames);
-	const frm = isFiniteFrames ? frames % 60 : " ∞ ";
-	const sec = isFiniteFrames ? seconds % 60 : " ∞ ";
-	const min = isFiniteFrames ? minutes % 60 : " ∞ ";
-	const hur = isFiniteFrames ? Math.floor(minutes / 60) % 60 : " ∞ ";
+	const frm = isFiniteFrames ? frames % 60 : ' ∞ ';
+	const sec = isFiniteFrames ? seconds % 60 : ' ∞ ';
+	const min = isFiniteFrames ? minutes % 60 : ' ∞ ';
+	const hur = isFiniteFrames ? Math.floor(minutes / 60) % 60 : ' ∞ ';
 	if(_.usesFrames) result = result.replace(/%4/, frm.padZero(2));
 	if(_.usesSeconds) result = result.replace(/%3/, sec.padZero(2));
 	if(_.usesMinutes) result = result.replace(/%2/, min.padZero(2));

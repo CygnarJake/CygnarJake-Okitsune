@@ -1,5 +1,9 @@
 MM/DD/YYYY
 
+11/02/2026
+	- Fixed issue of directional keys and escape being able to hide text windows. They should correctly only be able to unhide them now.
+	- Attempted a fix at rare bug of Kohaku becoming frozen after being hit by enemies. Unsure if this fix succeeded or not as getting this bug to trigger has proven entirely inconsistent.
+
 10/11/2026
 	- Fixed memory-leak crashes. One of the plugins had swapped garbage collection from "automatic" to "manual" meaning no garbage collection whatsoever was taking place...
 

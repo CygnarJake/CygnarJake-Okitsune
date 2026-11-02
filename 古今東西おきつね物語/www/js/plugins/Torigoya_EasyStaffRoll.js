@@ -468,12 +468,11 @@
             if (section.title) {
                 this.addChildWithUpdateTotalHeight(this.createSectionTitleSprite(section.title));
             }
-			// OKITSUNE: Expanded logic here to handle languages
-            const currentLang = (typeof ConfigManager.getLanguage === "function") ? ConfigManager.getLanguage() : (ConfigManager.language || '日本語');
+			// OKITSUNE: First filter-select the item with a language that matches the current one, then do vanilla forEarch logic.
+            const lang = ConfigManager.getLanguage();
             section.items.filter(item => {
-                if (!item.language)
-                    return true;
-                return item.language.split(',').map(x => x.trim()).includes(currentLang);
+                if (!item.language) return true;
+                return item.language.split(',').map(word => word.trim()).includes(lang);
             }).forEach((item, j) => {
                 if (section.title || j > 0)
                     this._totalHeight += Torigoya.EasyStaffRoll.parameter.designItemMargin;
@@ -621,18 +620,11 @@
         /**
          * フォント名の取得
          */
-		// OKITSUNE: Expanded logic here to handle languages
         textFontFace() {
-            const STAFFROLL_FONT_TABLE = {
-                '日本語': 'GameFont_2',
-                'English': 'GameFont_2',
-                'Español': 'GameFont_4',
-                'Português': 'GameFont_4',
-                '한국어': 'GameFont_3',
-                '简体中文': 'GameFont'
-            };
-            let lang = (typeof ConfigManager.getLanguage === "function") ? ConfigManager.getLanguage() : (ConfigManager.language || '日本語');
-            return STAFFROLL_FONT_TABLE[lang] || (typeof $gameSystem.mainFontFace === "function" ? $gameSystem.mainFontFace() : 'GameFont, sans-serif');
+			return Yanfly.Param.DefaultFont;	// OKITSUNE: correct font is set in Okitsune_PluginMods.
+
+            if ($gameSystem.mainFontFace) return $gameSystem.mainFontFace();
+            return 'GameFont, sans-serif';
         }
 
         /**

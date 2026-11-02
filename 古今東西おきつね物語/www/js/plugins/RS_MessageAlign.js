@@ -381,10 +381,8 @@ RS.MessageAlign = RS.MessageAlign || {};
 
   const alias_origin_Window_Base_drawTextEx = Window_Base.prototype.drawTextEx;
   Window_Base.prototype.drawTextEx = function (text, x, y) {
-    // OKITSUNE: Added below to incorporate SRD Translation Engine
-	if (Imported["SumRndmDde Translation Engine"]) {
-        text = SRD.translate ? SRD.translate(text) : SRD.TranslationEngine.translate(text);
-    }
+	text = SRD.TranslationEngine.translate(text);	//OKITSUNE: Added to incorporate SRD Translation Engine
+
     if (text) {
       this.resetFontSettings();
       const textState = { index: 0, x, y, left: x };

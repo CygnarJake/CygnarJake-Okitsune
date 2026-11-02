@@ -84,7 +84,7 @@ If you would like to contribute, Outfit List.xlsx lists each image file that cha
 
 ### Known Bugs
 1. The audio can cut out at times, especially if it's been running for a while. This is a problem in the vanilla game as well. Unfortunately, from what I've looked into this might be an issue with RPG Maker games and Nvidia, so I'm not sure there's anything I can do about it. If I can fix it though, I'll try.
-2. On rare occasions, Kohaku can become frozen after certain interactions such as cutscenes or being hit by enemies. This appears to occur only when the save you're playing on originated from the umodded vanilla game. For the moment, an "Unstuck" key has been added which will hopefully be able to fix the issue if it occurs to you. "U" is the default on keyboards and "R3" on controllers, but make sure you have it bound before resuming the game from a pre-mod vanilla save. Additionally, teleporting to Henbou Pass so that the monimole at the start hits you can also fix the bug.
+2. On rare occasions, Kohaku can become frozen after certain interactions such as cutscenes or being hit by enemies. For the moment, an "Unstuck" key has been added which will hopefully be able to fix the issue if it occurs to you. "U" is the default on keyboards and "R3" on controllers, but make sure you have it bound before resuming the game from a pre-mod vanilla save. Additionally, teleporting to Henbou Pass so that the monimole at the start hits you can also fix the bug.
 
 ---
 

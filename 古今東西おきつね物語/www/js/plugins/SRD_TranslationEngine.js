@@ -30,11 +30,6 @@
  * @desc If "OFF", then the message window and message scroll text will not update while focused on message translation.
  * @default true
  *
- * @param Language Font Pairs
- * @type struct<LangFontPair>[]
- * @default []
- * @desc One entry per language, map a language name to a font that should be used when that language is active.
- *
  * @help
  * ※This is a modified version by CygnarJake for Nine-Tailed Okitsune Tale
  * ===========================================================================
@@ -467,25 +462,13 @@ Utils.isOptionValid = function(name) {
 
 $.params = PluginManager.parameters('SRD_TranslationEngine');
 
-$.isNewNWjs = !!(process.versions['nw'] || process.versions['node-webkit'] >= "0.13.0");
+$.isNewNWjs = process.versions['node-webkit'] >= "0.13.0";
 
 try {
 	$.languages = JSON.parse($.params['Languages']);
 } catch(e) {
 	throw new Error('SRD_TranslationEngine\'s [Languages] parameter could not be parsed.');
 	return;
-}
-
-// OKITSUNE: language-to-font table
-$.langFonts = {};
-try {
-  var fontPairs = JSON.parse($.params['Language Font Pairs'] || '[]');
-  fontPairs.forEach(function(obj) {
-    var pair = JSON.parse(obj);
-    $.langFonts[pair.Language] = pair.Font;
-  });
-} catch (e) {
-  console.warn('SRD_TranslationEngine:  Language Font Pairs could not be parsed.');
 }
 
 if($.languages.length === 0) {
@@ -694,8 +677,10 @@ $.translate = function(text) {
 	var data = $dataTranslations['custom'][lang];
 	if(!data) return text;
 	if(data && data[text]) {
+		//console.log('data text:', data[text]);
 		return data[text];
 	} else {
+		//console.log('else text', text);
 		var regex = data._regex;
 		if(!regex) return text;
 		for(var i = 0; i < regex.length; i++) {
@@ -1539,7 +1524,7 @@ Bitmap.prototype.setTextTranslation = function(bool) {
 
 $.Bitmap_drawText = Bitmap.prototype.drawText;
 Bitmap.prototype.drawText = function(text, x, y, maxWidth, lineHeight, align) {
-	if(this._allowTextTranslation) {
+	if(this._allowTextTranslation && String(text).length > 1) {	//OKITSUNE: added "&& text.length > 1" to the check as individual characters being checked for custom translations was undesired.
 		$.Bitmap_drawText.call(this, $.translate(text), x, y, maxWidth, lineHeight, align);
 		return;
 	}
@@ -1698,7 +1683,6 @@ $.Game_System_initialize = Game_System.prototype.initialize;
 Game_System.prototype.initialize = function() {
 	$.Game_System_initialize.apply(this, arguments);
 	this._forcedTranslation = null;
-	this.applyLanguageFont(); //OKITSUNE addition
 };
 
 Game_System.prototype.forceTranslation = function(language) {
@@ -1707,18 +1691,6 @@ Game_System.prototype.forceTranslation = function(language) {
 	} else if($.languages.contains(language)) {
 		ConfigManager.language = $.languages.indexOf(language) + 1;
 	}
-};
-
-// OKITSUNE: Apply the correct default font whenever language changes
-Game_System.prototype.applyLanguageFont = function() {
-  if (!$gameSystem || !$gameSystem.setMessageFontName) return;
-  var lang = ConfigManager.getLanguage();
-  var font = SRD.TranslationEngine.langFonts[lang];
-  if (font) {
-    this.setMessageFontName(font);
-  } else {
-    if (this.initMessageFontSettings) this.initMessageFontSettings();
-  }
 };
 
 ////===========================================================================
@@ -1740,7 +1712,11 @@ Object.defineProperty(ConfigManager, 'language', {
 	set: function(value) {
 		this._language = value;
 		$.translateWindowTitle();
-		if ($gameSystem) $gameSystem.applyLanguageFont(); //OKITSUNE addition
+
+		// OKITSUNE:	applyLanguageFont() definied in Okitsune_PluginMods.js, called here to correct font on language swap.
+		//				Image cache of Okitsune_Outfits.js also wiped as it handles the language-dependent title screen images.
+		if ($gameSystem) $gameSystem.applyLanguageFont();
+		Okitsune.OutfitSystem.invalidateImageCache();
 	},
 	configurable: true
 });

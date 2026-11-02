@@ -1216,23 +1216,11 @@ function Window_GlossaryComplete() {
         return this.isGlossaryItem(item) && item.itypeId > 2;
     };
 
-	/* OKITSUNE: Commented out this function, replaced with new version below.
     Game_Party.prototype.isSameGlossaryType = function(item) {
         var type     = this.getSelectedGlossaryType();
         var itemType = getArgNumber(getMetaValues(item, ['種別', 'Type']));
         return type > 1 ? itemType === type : !itemType || itemType === type;
     };
-	*/
-
-	//OKITSUNE: New version
-	Game_Party.prototype.isSameGlossaryType = function(item) {
-		var type = this.getSelectedGlossaryType();
-		var meta = getMetaValues(item, ['種別', 'Type']);
-		if (!meta) return type <= 1;
-		// Split values by comma, then check each
-		var types = meta.split(',').map(function(v) { return Number(v.trim()); });
-		return types.includes(type);
-	};
 
     Game_Party.prototype.getGlossaryCategory = function(item) {
         var customCategory = this._customGlossaryCategoryList ? this._customGlossaryCategoryList[item.id] : undefined;
@@ -1782,7 +1770,7 @@ function Window_GlossaryComplete() {
 
     Scene_Glossary.prototype.updateHelp = function(helpText) {
         if (this._helpTexts[0]) {
-            if (false) {
+            if (false) {	//OKITSUNE: Changes from if (typeof TranslationManager !== 'undefined') {
                 TranslationManager.getTranslatePromise(helpText).then(function(translatedText) {
                     this._helpWindow.setText(translatedText.replace(/\\n/g, '\n'));
                 }.bind(this));
@@ -2569,7 +2557,7 @@ function Window_GlossaryComplete() {
     };
 
     Window_Glossary.prototype.drawItemText = function(text, y) {
-        if (false) {
+        if (false) {	//OKITSUNE: Changes from if (typeof TranslationManager !== 'undefined') {
             TranslationManager.getTranslatePromise(text).then(function(translatedText) {
                 this.drawTextEx(translatedText, 0, y);
             }.bind(this));

@@ -748,7 +748,7 @@ SRD.PluginCommands['createinfowindow'] = function(args) {
 };
 
 SRD.PluginCommands['setchoicewindowdata'] = function(args) {
-	if (typeof $gameSystem.wu_info === "undefined") $gameSystem.wu_info = {};	//OKITSUNE: sometimes got a crash and had to add this. Not sure at the moment if I'll have to add it to other window commands here.
+	if (typeof $gameSystem.wu_info === "undefined") $gameSystem.wu_info = {};	//OKITSUNE: sometimes got a crash and had to add this.
 	if(!$gameSystem.wu_info.choiceWindowData) {
 		$gameSystem.wu_info.choiceWindowData = {};
 	}
