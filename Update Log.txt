@@ -1,5 +1,10 @@
 MM/DD/YYYY
 
+12/06/2026
+	- The oshiire closet where you can change outfits now has a custom background drawn by kohaku.no.mae on Discord.
+	- Saves have been limited to 21 from 99 to avoid lag build-up.
+	- Some translation tweaks (Spanish, Portuguese w.i.p)
+
 11/02/2026
 	- Fixed issue of directional keys and escape being able to hide text windows. They should correctly only be able to unhide them now.
 	- Attempted a fix at rare bug of Kohaku becoming frozen after being hit by enemies. Unsure if this fix succeeded or not as getting this bug to trigger has proven entirely inconsistent.

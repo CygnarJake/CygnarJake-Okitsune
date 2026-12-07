@@ -296,7 +296,7 @@
 
 	//=========================================================================
 	// ** YEP_SaveCore
-	//    Visual customizations for the save menu and specalized logic for files beyond 7.
+	//    Visual customizations for the save menu.
 	//=========================================================================
 	{
 		// ===========================
@@ -324,13 +324,11 @@
 		// ===========================
 		// Slot background customization
 		// saveColors:   background fill color per save slot (1-7).
-		// saveImages:   images to show from /img/pictures/ per slot (1-7).
 		// imageOpacity: how transparent the save background images are (0-255).
 		// cropRatio:    what % of image width to display (0.0-1.0).
 		// colorWidth:   how many pixels wide the background color fill should be.
 		// ===========================
 		const saveColors = ['#D5C8D4', '#EDBADB', '#FFE693', '#C24F5C', '#C9CCAF', '#A3AABA', '#DFF3F2'];
-		const saveImages = ['save1', 'save2', 'save3', 'save4', 'save5', 'save6', 'save7'];
 		const imageOpacity = 220;
 		const cropRatio = 0.755;
 		const colorWidth = 774;
@@ -349,7 +347,7 @@
 			}
 			this._okitsuneSaveBackground.clear();
 			const color = saveColors[slot];
-			const image = saveImages[slot];
+			const image = 'save' + (slot + 1);
 			this._okitsuneSaveBackground.fillRect(0, 0, colorWidth, this.height, color);
 			const bitmap = ImageManager.loadPicture(image);
 			bitmap.addLoadListener(() => {
@@ -363,88 +361,13 @@
 		};
 
 		// ===========================
-		// Dynamic save file count
-		// Up to 99 files allowed, but past 7, all lower files must be filled.
+		// Save file id to variable 94
+		// Used for message log background
 		// ===========================
-		const maxSaves = 99;
-		const minSaves = 7; // Yanfly.Param.SaveMaxFiles
-
-		DataManager._dynamicMaxSaveFiles = null;
-		DataManager.maxSavefiles = function () {
-			if (!this._dynamicMaxSaveFiles) {
-				let nonEmpty = 0;
-				let highest = 0;
-				for (let file = 1; file <= maxSaves; file++) {
-					if (StorageManager.exists(file)) {
-						nonEmpty++;
-						highest = file;
-					}
-				}
-				if (SceneManager._scene instanceof Scene_Load) {
-					this._dynamicMaxSaveFiles = highest.clamp(minSaves, maxSaves);
-				} else {
-					const slot = Math.max(nonEmpty + 1, highest);
-					this._dynamicMaxSaveFiles = slot.clamp(minSaves, maxSaves);
-				}
-			}
-			return this._dynamicMaxSaveFiles;
-		};
-
-		// Wipe dynamicMaxSaveFiles on file save, erase and create so that it's recalculated:
-		const clearFileWindowCache = (scene) => {
-			scene._actionWindow._currentFile = -1;
-			scene._infoWindow._currentFile = -1;
-		};
-		// Move cursor back up if the selected slot is no longer accessible.
-		const clampListSelection = (listWindow) => {
-			listWindow.select(Math.min(listWindow.index(), listWindow.maxItems() - 1, maxSaves - 1));
-		};
-
-		// Set game variable 94 to saved-to file id.
 		const _onSaveSuccess = Scene_File.prototype.onSaveSuccess;
 		Scene_File.prototype.onSaveSuccess = function () {
-			DataManager._dynamicMaxSaveFiles = null;
 			$gameVariables.setValue(94, this.savefileId());
 			_onSaveSuccess.call(this);
-			clearFileWindowCache(this);
-			this._listWindow.refresh();
-		};
-
-		const _performActionDelete = Scene_File.prototype.performActionDelete;
-		Scene_File.prototype.performActionDelete = function () {
-			_performActionDelete.call(this);
-			DataManager._dynamicMaxSaveFiles = null;
-			DataManager._globalInfo = null;
-			DataManager._globalInfoPruned = false;
-			clearFileWindowCache(this);
-			this._listWindow.refresh();
-			clampListSelection(this._listWindow);
-			if (SceneManager._scene instanceof Scene_Load && !DataManager.isAnySavefileExists())
-				SceneManager.goto(Scene_Title);
-		};
-
-		const _Scene_File_create = Scene_File.prototype.create;
-		Scene_File.prototype.create = function () {
-			DataManager._dynamicMaxSaveFiles = null;
-			_Scene_File_create.call(this);
-			clampListSelection(this._listWindow);
-		};
-
-		// ===========================
-		// Storage
-		// ===========================
-
-		// rpgsave.bak files aren't used, disable them
-		StorageManager.backup = function () {};
-
-		// If no actual save files exist, wipe it from StorageManager
-		const _loadGlobalInfo = DataManager.loadGlobalInfo;
-		DataManager.loadGlobalInfo = function () {
-			const info = _loadGlobalInfo.call(this);
-			const maxValidSlot = this.maxSavefiles() + 1;
-			const slicedInfo = info.slice(0, maxValidSlot);
-			StorageManager.save(0, JSON.stringify(slicedInfo));
-			return slicedInfo;
 		};
 	}
 

@@ -59,7 +59,7 @@ If you would like to contribute, Outfit List.xlsx lists each image file that cha
 ---
 
 ## Features
-1. Multiple saves! Now, record up to 99 save slots!<br>
+1. Multiple saves! Now, record up to 21 save slots!<br>
 2. Outfits! Once you complete the game, you'll be able to unlock outfits.<br>
 	- *Outfits carry over across saves.*<br>
 	- *To change outfits, interact with the closet inside the terakoya, or inside Kohaku's house.*<br>
@@ -78,9 +78,8 @@ If you would like to contribute, Outfit List.xlsx lists each image file that cha
 **(Unordered)**<br>
 1. A Portuguese translation is planned. Currently, image assets have been created, but the majority of the game's text will need to be translated.
 2. Currently, all outfits still need many sprites to be made for them to be complete. I also need to improve `Outfit List.txt` to be more readable and better show the completion status of outfit assets.
-3. Translating entries in the dictionary found within the terakoya. (Currently on in English ver.)
-4. Might add an idle animation for Kohaku.
-5. I plan on doing something with Kokuri between when you rescue Akahime and when you rescue Koyuki. It doesn't make much sense to me for himn to be down in the onsen for that whole span of the game. Currently I have him locked in his room during this interval and I plan on having something that starts with Kohaku knocking on his door, but no concrete plan yet.
+3. Simplification of events/functions in the game.
+4. I might plan on doing something with Kokuri between when you rescue Akahime and when you rescue Koyuki.
 
 ### Known Bugs
 1. The audio can cut out at times, especially if it's been running for a while. This is a problem in the vanilla game as well. Unfortunately, from what I've looked into this might be an issue with RPG Maker games and Nvidia, so I'm not sure there's anything I can do about it. If I can fix it though, I'll try.
@@ -102,4 +101,4 @@ I’d be happy to take any feedback on my Spanish translation, additional outfit
 |	**Nanashi** - Standing pictures.<br>
 |	**Mutya** - Standing pictures & sprites.<br>
 |	**Memories** - Standing pictures.<br>
-|	**Kohaku-No-Mae** - Standing pictures.
+|	**kohaku.no.mae** - Standing pictures.

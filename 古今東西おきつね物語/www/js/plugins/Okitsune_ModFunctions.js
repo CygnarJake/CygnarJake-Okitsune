@@ -351,22 +351,16 @@ function okitsuneTranslateCMD(text) {
 // ** Switch-based return value functions
 //=============================================================================
 function omikujiValues(daikichiValue, shoukichiValue, kyouValue, defaultValue) {
-	if ($gameSwitches.value(221))
-		return daikichiValue;
-	if ($gameSwitches.value(222))
-		return shoukichiValue;
-	if ($gameSwitches.value(223))
-		return kyouValue;
+	if ($gameSwitches.value(221)) return daikichiValue;
+	if ($gameSwitches.value(222)) return shoukichiValue;
+	if ($gameSwitches.value(223)) return kyouValue;
 	return defaultValue;
 }
 
 function transformationValues(kohakuValue, moniniValue, monimoleValue, tamamoValue) {
-	if ($gameSwitches.value(16))
-		return kohakuValue;
-	if ($gameSwitches.value(17))
-		return moniniValue;
-	if ($gameSwitches.value(23))
-		return monimoleValue;
+	if ($gameSwitches.value(16)) return kohakuValue;
+	if ($gameSwitches.value(17)) return moniniValue;
+	if ($gameSwitches.value(23)) return monimoleValue;
 	return tamamoValue;
 }
 
@@ -425,6 +419,38 @@ function tilePatrol(mamono, cornerTiles) {
 	mamono.moveStraight(mamono.findDirectionTo(target[0], target[1]));
 	if (mamono.x === target[0] && mamono.y === target[1])
 		mamono._target = (mamono._target + 1) % mamono._path.length;
+}
+
+//=============================================================================
+// ** Dirt reset
+//	  Resets all dirt tiles that Kohaku can dig.
+//    Called from page 2 of Chiharu whenever the player draws a new omikuji fortune.
+//    Use this script to recalculate var 114 for all dig tiles in the game (minimized):
+		/*
+		const fs=require('fs'),path=require('path');const dataDir=path.join(path.dirname(process.mainModule.filename),'data');const eventName='掘る';const dirtTiles={};$dataMapInfos.forEach(info=>{if(!info)return;const file=path.join(dataDir,'Map'+info.id.padZero(3)+'.json');const map=JSON.parse(fs.readFileSync(file,'utf8'));const ids=map.events.filter(ev=>ev&&ev.name===eventName).map(ev=>ev.id);if(ids.length>0)dirtTiles[info.id]=ids;});console.log(JSON.stringify(dirtTiles));
+		*/
+//=============================================================================
+function resetDirt() {
+	const dirtTiles = {
+		16: [121, 179, 180, 181, 213, 214, 215, 225, 226, 227, 228, 230, 231, 232, 233],
+		18: [180, 186, 187, 199, 200, 201, 202, 203],
+		24: [42, 50, 51, 52, 53],
+		25: [18, 45, 55, 56, 57, 58],
+		28: [96, 97, 98, 99, 100, 101, 102, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 118, 124],
+		29: [3, 9, 11],
+		30: [36, 55, 72, 73, 89],
+		31: [19, 21, 22, 38, 67, 68, 69, 70, 71, 74, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97],
+		33: [50, 51, 52]
+	};
+	if ($gameSwitches.value(219)) dirtTiles[29].push(15);	// 掘る（狸占より）becomes normal tile after sealing Risen.
+	if ($gameSwitches.value(369)) {							// Key item tiles (sake, jar, treasure, brooch) become normal tiles after Final Cave.
+		const keyItemTiles = {16:291, 24:46, 30:110, 33:49};
+		for (const MapId in keyItemTiles) dirtTiles[MapId].push(keyItemTiles[MapId]);
+	}
+
+	for (const [MapId, events] of Object.entries(dirtTiles)) {
+	  for (const EventId of events) $gameSelfSwitches.setValue([MapId, EventId, 'D'], false);
+	}
 }
 
 //=============================================================================
@@ -499,11 +525,21 @@ function copyKohakuIsCollide() {
 }
 
 function copyKohakuAI(copy) {
-	const l = Input.isPressed('left'),
-	r = Input.isPressed('right'),
-	d = Input.isPressed('down'),
-	u = Input.isPressed('up');
-	(l ^ r && d ^ u) ? copy.moveDiagonally(l ? 6 : 4, d ? 8 : 2) : (l ^ r ? copy.moveStraight(l ? 6 : 4) : d ^ u && copy.moveStraight(d ? 8 : 2));
+	const left = Input.isPressed('left');
+	const right = Input.isPressed('right');
+	const down = Input.isPressed('down');
+	const up = Input.isPressed('up');
+
+	const horizontal = left !== right;
+	const vertical = down !== up;
+
+	if (horizontal && vertical) {
+		copy.moveDiagonally(left ? 6 : 4, down ? 8 : 2);
+	} else if (horizontal) {
+		copy.moveStraight(left ? 6 : 4);
+	} else if (vertical) {
+		copy.moveStraight(down ? 8 : 2);
+	}
 }
 
 function risenFinalEventsErased() {

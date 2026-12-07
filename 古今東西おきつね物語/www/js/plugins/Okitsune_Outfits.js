@@ -314,7 +314,7 @@
 	}
 
 	function isOutfitUnlocked(actorId, name) {
-		return getSaveStore().some(e => e.actorId === actorId && e.name === name);
+		return getSaveStore().some(outfit => outfit.actorId === actorId && outfit.name === name);
 	}
 
 	function unlockOutfit(actorId, name) {
@@ -330,7 +330,7 @@
 	}
 
 	function relockOutfit(actorId, name) {
-		setSaveStore(getSaveStore().filter(e => !(e.actorId === actorId && e.name === name)));
+		setSaveStore(getSaveStore().filter(outfit => !(outfit.actorId === actorId && outfit.name === name)));
 	}
 
 	function unlockAllOutfits() {
@@ -344,28 +344,28 @@
 	}
 
 	function getActiveOutfit(actorId) {
-		const entry = getSaveStore().find(e => e.actorId === actorId && e.isActive);
+		const entry = getSaveStore().find(outfit => outfit.actorId === actorId && outfit.isActive);
 		return entry ? entry.name : null;
 	}
 
 	function activateOutfit(actorId, name) {
-		const store = getSaveStore().map(e =>
-			e.actorId === actorId ? { ...e, isActive: e.name === name } : e
+		const store = getSaveStore().map(outfit =>
+			outfit.actorId === actorId ? { ...outfit, isActive: outfit.name === name } : outfit
 		);
 		setSaveStore(store);
 		invalidateOutfitImageCache();
 	}
 
 	function deactivateOutfit(actorId) {
-		const store = getSaveStore().map(e =>
-			e.actorId === actorId ? { ...e, isActive: false } : e
+		const store = getSaveStore().map(outfit =>
+			outfit.actorId === actorId ? { ...outfit, isActive: false } : outfit
 		);
 		setSaveStore(store);
 		invalidateOutfitImageCache();
 	}
 
 	function deactivateAllOutfits() {
-		const store = getSaveStore().map(e => ({ ...e, isActive: false }));
+		const store = getSaveStore().map(outfit => ({ ...outfit, isActive: false }));
 		setSaveStore(store);
 		invalidateOutfitImageCache();
 	}
@@ -430,7 +430,7 @@
 			},
 
 			getOutfit(actorId, name) {
-				return this.getActorOutfits(actorId).find(o => o.name === name) || null;
+				return this.getActorOutfits(actorId).find(outfit => outfit.name === name) || null;
 			},
 
 			isUnlocked(actorId, name) {
@@ -438,7 +438,7 @@
 			},
 
 			getUnlockedOutfits(actorId) {
-				return this.getActorOutfits(actorId).filter(o => isOutfitUnlocked(actorId, o.name));
+				return this.getActorOutfits(actorId).filter(outfit => isOutfitUnlocked(actorId, outfit.name));
 			},
 
 			hasAnyUnlockedOutfit() {
