@@ -1679,17 +1679,6 @@ Game_Follower.prototype.canAnalogMove = function() {
     );
 };
 
-// 衝突距離キャラクター判定
-CharacterMover.prototype.isCollidingDistanceCharacter = function (character) {
-    var chaPosVec = character.posVec();
-    var relPosVec1 = chaPosVec.sub2(this._posVec);
-    var relPosVec2 = chaPosVec.sub2(this.movPosVec());
-    return (
-        relPosVec1.cos(this._velVec) > Math.cos(Math.PI * 3.0 / 4.0) &&
-        relPosVec2.len() < 1.5 - this.collideMargin()
-    );
-};
-
 //-----------------------------------------------------------------------------
 // Game_Followers
 //

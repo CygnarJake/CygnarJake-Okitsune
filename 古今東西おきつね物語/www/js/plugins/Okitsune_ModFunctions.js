@@ -233,6 +233,27 @@
 	}
 
 	//=========================================================================
+	// ** Kosen's boss battle: Scene_Item logic
+	//    Restore direction inputs to normal upon opening menu.
+	//=========================================================================
+	{
+		const _Scene_Item_create = Scene_Item.prototype.create;
+		Scene_Item.prototype.create = function () {
+			_Scene_Item_create.call(this);
+			if ($gameSwitches.value(101)) {	//VS狐占
+				const storedKeyMapper = $gameVariables.value(99);
+				if (storedKeyMapper)
+					Input.keyMapper = JSON.parse(JSON.stringify(storedKeyMapper));
+				const storedGamepadMapper = $gameVariables.value(100);
+				if (storedGamepadMapper)
+					Input.gamepadMapper = JSON.parse(JSON.stringify(storedGamepadMapper));
+				['left', 'right', 'up', 'down'].forEach(dir => Input._currentState[dir] = false);
+				$gameSwitches.setValue(105, false);
+			}
+		};
+	}
+
+	//=========================================================================
 	// ** Stationary bounce
 	//    Custom bounce action used during Gojinkasai.
 	//=========================================================================
@@ -370,58 +391,6 @@ function languageValue(values) {
 }
 
 //=============================================================================
-// ** Custom patrol functions
-//=============================================================================
-
-// Patrol between tiles with region IDs set as 2, 4, 6, 8 on the map.
-// Example usage, called from custom route of a monini: regionPatrol(this, true);
-function regionPatrol(mamono, reverseAllowed) {
-	const region = mamono.regionId();
-	if (region)
-		mamono._RegionDir = region; // Always start on 2, 4, 6 or 8.
-	if (mamono._InverseDir == null) {
-		mamono._InverseDir = reverseAllowed && Math.random() < 0.5;
-	}
-	if (mamono._InverseDir) {
-		mamono.moveStraight({2: 4, 4: 8, 8: 6, 6: 2}[mamono._RegionDir]);
-	} else {
-		mamono.moveStraight(mamono._RegionDir);
-	}
-}
-
-// Patrol a path between designated corner tiles.
-// Example usage, called from custom route of a monimole: tilePatrol(this, [[25,53], [21,53], [21,58]]);
-function tilePatrol(mamono, cornerTiles) {
-	if (mamono._target == null)
-		mamono._target = 0;
-	if (mamono._path === undefined) {
-		const path = [];
-		// Forward traversal
-		for (let i = 0; i < cornerTiles.length - 1; i++) {
-			const [x1, y1] = cornerTiles[i];
-			const [x2, y2] = cornerTiles[i + 1];
-			const [dx, dy] = [x2 - x1, y2 - y1];
-			const steps = Math.abs(dx || dy);
-			const stepX = Math.sign(dx);
-			const stepY = Math.sign(dy);
-			for (let s = 0; s < steps; s++)
-				path.push([x1 + stepX * s, y1 + stepY * s]);
-		}
-		// Endpoint
-		path.push(cornerTiles[cornerTiles.length - 1]);
-		// Reverse traversal
-		for (let i = path.length - 2; i > 0; i--) {
-			path.push(path[i]);
-		}
-		mamono._path = path;
-	}
-	const target = mamono._path[mamono._target];
-	mamono.moveStraight(mamono.findDirectionTo(target[0], target[1]));
-	if (mamono.x === target[0] && mamono.y === target[1])
-		mamono._target = (mamono._target + 1) % mamono._path.length;
-}
-
-//=============================================================================
 // ** Dirt reset
 //	  Resets all dirt tiles that Kohaku can dig.
 //    Called from page 2 of Chiharu whenever the player draws a new omikuji fortune.
@@ -556,12 +525,6 @@ function risenBossMonimole(monimole) {
 		$gameTemp.reserveCommonEvent(54);
 	}
 	monimole.moveStraight(monimole._RegionDir);
-}
-
-function risenBossMonini(monini) {
-	const region = monini.regionId();
-	if ([4, 6].includes(region)) monini._RegionDir = region;
-	monini.moveStraight($gameVariables.value(44) ? {4: 6, 6: 4}[monini._RegionDir] : monini._RegionDir);
 }
 
 //=============================================================================

@@ -1,5 +1,10 @@
 MM/DD/YYYY
 
+12/16/2026
+	- Hitboxes have been updated. Previously, all event hitboxes had a 1.5x range. Now, only wall tiles are treated like that. Enemies should be less annoying.
+	- Fixed some bugs with Kosen's part and redid the logic for his battle.
+	- Other bug fixes.
+
 12/06/2026
 	- The oshiire closet where you can change outfits now has a custom background drawn by kohaku.no.mae on Discord.
 	- Saves have been limited to 21 from 99 to avoid lag build-up.

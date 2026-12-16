@@ -533,68 +533,22 @@
 	// * Added and update to 'text' in the "Window_Base.prototype.drawTextEx" function in the main plugin file so that SRD Translation Engine translates it.
 
 	//=========================================================================
-	// ** MOG_Footsteps
-	//    Changes to make added footstep mechanic in Kosen's battle function more easily.
+	// ** SAN_AnalogMove
+	//    Only wall tiles (named '壁') should have the enlarged hitbox.
+	//    This fixes monini/monimole hitting Kohaku as they pass by :D
 	//=========================================================================
 	{
-		const reverseInputSwitchId = 105;
+		const hitboxConeAngle = 135;	// Both sides of view line
 
-		// ===========================
-		// Scene_Item logic (mimic CE 213)
-		// ===========================
-		const _Scene_Item_create = Scene_Item.prototype.create;
-		Scene_Item.prototype.create = function () {
-			_Scene_Item_create.call(this);
-			const storedKeyMapper = $gameVariables.value(99);
-			if (storedKeyMapper)
-				Input.keyMapper = JSON.parse(JSON.stringify(storedKeyMapper));
-			const storedGamepadMapper = $gameVariables.value(100);
-			if (storedGamepadMapper)
-				Input.gamepadMapper = JSON.parse(JSON.stringify(storedGamepadMapper));
-			['left', 'right', 'up', 'down'].forEach(dir => Input._currentState[dir] = false);
-			$gameSwitches.setValue(reverseInputSwitchId, false);
-		};
-
-		// ===========================
-		// MOG_Footsteps extension
-		// ===========================
-		const noFootstepActors = [5, 6, 7];
-		const hyoiRegionId = reverseInputSwitchId;
-		const hyoiStepVar = 119;
-
-		const _createFootSteps = FootStepsSprites.prototype.createFootSteps;
-		FootStepsSprites.prototype.createFootSteps = function () {
-			_createFootSteps.call(this);
-			const step = this._footsprites[this._footsprites.length - 1];
-			if (!step) return;
-
-			// Actors that should not leave footsteps
-			const actor = this._character.actor && this._character.actor();
-			if (actor && noFootstepActors.includes(actor.actorId())) {
-				step.opacity = 0;
-				return;
-			}
-
-			// Hyoi Pass 2 special logic
-			if ($gameMap.mapId() === 18) {
-				const isPlayer = this._character === $gamePlayer;
-				const inRegion = $gamePlayer.regionId() === hyoiRegionId;
-				const reversed = $gameSwitches.value(reverseInputSwitchId);
-				if (isPlayer && inRegion && reversed) {
-					const maxSteps = Math.max(10, $gameVariables.value(hyoiStepVar));
-					const ratio = $gameParty.steps() / maxSteps;
-					const redOpacity = Math.min(1, Math.max(0, ratio));
-					step.setColorTone([255 * redOpacity, 0, 0, 0]);
-				} else {
-					step.opacity = 0;
-				}
-			}
-		};
-
-		// Overwrite, only increase steps while reversed.
-		Game_Party.prototype.increaseSteps = function () {
-			if ($gameSwitches.value(reverseInputSwitchId))
-				this._steps++;
+		CharacterMover.prototype.isCollidingDistanceCharacter = function(character) {
+			const chaPosVec = character.posVec();
+			const relPosVec1 = chaPosVec.sub2(this._posVec);
+			const relPosVec2 = chaPosVec.sub2(this.movPosVec());
+			const hitboxSize = character.event().name === '壁' ? 1.5 : 1;
+			return (
+				relPosVec1.cos(this._velVec) > Math.cos(hitboxConeAngle * Math.PI / 180) &&
+				relPosVec2.len() < hitboxSize - this.collideMargin()
+			);
 		};
 	}
 
@@ -608,7 +562,6 @@
 	 * OrangeGreenworks - Switched './greenworks' to './js/libs/greenworks' on line 111 to match Archeia's path.
 	 * ParticleEmitter - Changed ImageManager.loadParticle to use the weather img folder rather than needing a new folder called 'particles'.
 	 * Torigoya_EasyStaffRoll - Expanded to be able to create multiple staff rolls based on SRD's ConfigManager.getLanguage(). Has font selection logic within the file that would need to be editted if new languages are added.
-	 * YEP_X_CoreUpdatesOpt - commented out some decrypter and ImageManager.isReady overwrites due to conflicts and crashes.
 	 * YEP_RegionRestrictions - Commented out "if (this.isThrough()) return false;" in both isEventRegionForbid and isPlayerRegionForbid to mimic behavior of TMMoveEx.
 	 */
 })();

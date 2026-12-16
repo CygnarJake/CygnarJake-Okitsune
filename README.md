@@ -9,7 +9,7 @@ My modified version of Nine-Tailed Okitsune Tale. Includes many bug fixes, a few
 - [Mod Credits](#mod-credits)
 
 ## Installation Instructions
-Installation is currently available for Windows and Linux. The instructions below are identical for Windows and Linux. MAC is currently not supported. Mobile emulators have been reported to be compatible (specifically Joiplay), though understand the installation might not work directly just with your mobile device. You may have to download and the installation on desktop, then copy&paste all your files onto you mobile device.
+Installation is currently available for Windows and Linux. The instructions below are identical for Windows and Linux. It may or may not function on MAC. Mobile emulators have been reported to be compatible (specifically Joiplay), though understand the installation might not work directly just with your mobile device. You may have to download and the installation on desktop or laptop, then copy&paste all your files onto you mobile device.
 
 
 ### 1. Install 7-Zip
@@ -80,6 +80,7 @@ If you would like to contribute, Outfit List.xlsx lists each image file that cha
 2. Currently, all outfits still need many sprites to be made for them to be complete. I also need to improve `Outfit List.txt` to be more readable and better show the completion status of outfit assets.
 3. Simplification of events/functions in the game.
 4. I might plan on doing something with Kokuri between when you rescue Akahime and when you rescue Koyuki.
+5. Diagnose and fix the Kohaku freezing bug (below, #2). This is the highest priority item, though the bug remains difficult to reproduce.
 
 ### Known Bugs
 1. The audio can cut out at times, especially if it's been running for a while. This is a problem in the vanilla game as well. Unfortunately, from what I've looked into this might be an issue with RPG Maker games and Nvidia, so I'm not sure there's anything I can do about it. If I can fix it though, I'll try.
