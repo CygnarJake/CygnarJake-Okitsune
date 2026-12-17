@@ -1,5 +1,8 @@
 MM/DD/YYYY
 
+12/17/2026
+	- Fixed player followers not reappearing reappearing if you teleport while underneath the waterfall in Henbou Pass.
+
 12/16/2026
 	- Hitboxes have been updated. Previously, all event hitboxes had a 1.5x range. Now, only wall tiles are treated like that. Enemies should be less annoying.
 	- Fixed some bugs with Kosen's part and redid the logic for his battle.
